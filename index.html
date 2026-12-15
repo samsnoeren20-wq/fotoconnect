@@ -7,219 +7,569 @@
 <title>FotoConnect</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f6fc;color:#18213b;font-family:Arial,sans-serif}
-header{background:#fff;padding:22px;text-align:center;border-bottom:1px solid #e5e8f0}
-h1{color:#405eea;margin:0;font-size:30px}
-header p{color:#788198;margin-bottom:0}
-main{max-width:760px;margin:35px auto;padding:0 16px}
-.card{background:white;border-radius:20px;padding:24px;margin-bottom:18px;box-shadow:0 5px 25px #1720440d}
+body{margin:0;background:#f4f6fb;color:#19233b;font-family:Arial,sans-serif}
+header{background:white;padding:25px 15px;text-align:center;border-bottom:1px solid #e8eaf1}
+header h1{margin:0;color:#405eea;font-size:32px}
+header p{color:#7d879e;margin:9px 0 0}
+main{max-width:760px;margin:30px auto;padding:0 16px}
+.card{background:white;padding:24px;border-radius:20px;margin-bottom:18px;box-shadow:0 5px 25px #1820440b}
 h2{margin-top:0}
+p{line-height:1.5}
+.muted{color:#7d879e;font-size:14px}
 button{border:0;border-radius:12px;padding:14px 18px;background:#405eea;color:white;font-size:15px;font-weight:bold;cursor:pointer;margin:5px 0}
-button.secondary{background:#edf0ff;color:#4054bb}
+button:hover{background:#304bd0}
+.secondary{background:#edf0ff;color:#4054bb}
+.secondary:hover{background:#dfe5ff}
 input,textarea{width:100%;padding:13px;border:1px solid #dce1ed;border-radius:11px;font:inherit;margin:8px 0}
 textarea{min-height:110px;resize:vertical}
 .hidden{display:none!important}
-.muted{color:#7b8498;font-size:14px;line-height:1.5}
 .code{font-size:30px;font-weight:bold;letter-spacing:5px;text-align:center;padding:20px;background:#f0f2ff;border-radius:12px}
-.status{background:#eef1ff;color:#344db6;padding:13px;border-radius:10px;margin-top:12px;white-space:pre-wrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
-.photo{border-radius:12px;overflow:hidden;background:#f5f6fa}
-.photo img{width:100%;height:120px;object-fit:cover}
-.photo small{display:block;padding:7px;overflow-wrap:anywhere}
+.status{background:#eef1ff;color:#344db6;padding:13px;border-radius:10px;margin-top:12px;white-space:pre-wrap;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px}
+.photo{border-radius:12px;overflow:hidden;background:#f5f6fa;border:1px solid #e5e8f0}
+.photo img{width:100%;height:125px;object-fit:cover;display:block}
+.photo small{display:block;padding:8px;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
 footer{text-align:center;color:#9299a9;padding:20px;font-size:12px}
+button:disabled{opacity:.5;cursor:not-allowed}
 </style>
 </head>
 <body>
+
 <header>
 <h1>📸 FotoConnect</h1>
 <p>Samen foto's delen, eenvoudig en snel.</p>
 </header>
+
 <main>
+
 <section id="home">
 <div class="card">
 <h2>👑 Nieuwe kamer</h2>
-<p class="muted">Start een kamer en nodig anderen uit.</p>
-<button onclick="startHost()">Maak een kamer</button>
+<p class="muted">Maak een kamer aan en nodig iemand uit.</p>
+<button id="startHost">Maak een kamer</button>
 </div>
+
 <div class="card">
-<h2>🔗 Meedoen</h2>
-<p class="muted">Heb je verbindingsgegevens van de host?</p>
-<button class="secondary" onclick="showJoin()">Meedoen met een kamer</button>
+<h2>🔗 Meedoen met een kamer</h2>
+<p class="muted">Heb je verbindingsgegevens van de host gekregen?</p>
+<button class="secondary" id="showJoin">Meedoen</button>
 </div>
 </section>
 
 <section id="host" class="hidden">
 <div class="card">
 <h2>👑 Jij bent de host</h2>
-<div class="code" id="hostCode">HOST</div>
-<p class="muted">Deel eerst je verbindingsaanbod met een deelnemer.</p>
-<button onclick="makeOffer()">Maak verbindingsaanbod</button>
-<textarea id="offerText" placeholder="Hier verschijnt je verbindingsaanbod..." readonly></textarea>
-<button class="secondary" onclick="copyText('offerText')">Kopieer aanbod</button>
-<h3>Antwoord van deelnemer</h3>
-<textarea id="answerInput" placeholder="Plak hier het antwoord van de deelnemer"></textarea>
-<button onclick="acceptAnswer()">Verbind deelnemer</button>
+<p class="muted">Jouw kamer is aangemaakt.</p>
+<div class="code" id="hostCode">FOTOCONNECT</div>
+
+<button id="makeOffer">1. Maak verbindingscode</button>
+<textarea id="offerText" readonly placeholder="Hier verschijnt de verbindingscode..."></textarea>
+<button class="secondary" id="copyOffer">Kopieer verbindingscode</button>
+
+<hr>
+<h3>Antwoord van de deelnemer</h3>
+<p class="muted">Plak hier het antwoord dat je van de deelnemer ontvangt.</p>
+<textarea id="answerInput" placeholder="Plak hier het antwoord..."></textarea>
+<button id="acceptAnswer">2. Verbind deelnemer</button>
+
+<div id="hostStatus" class="status">Nog niet verbonden.</div>
 </div>
+
 <div class="card">
 <h2>📷 Foto's delen</h2>
 <input type="file" id="hostFiles" accept="image/*" multiple>
-<p class="muted">Maximaal 50 foto's per keer.</p>
-<button onclick="sendFiles('hostFiles')">Verstuur foto's</button>
-<div id="hostStatus" class="status">Nog niet verbonden.</div>
+<p class="muted">Maximaal 50 foto's tegelijk. Maximaal 20 MB per foto.</p>
+<button id="hostSend">Verstuur foto's</button>
 </div>
 </section>
 
 <section id="guest" class="hidden">
 <div class="card">
 <h2>🔗 Verbinden met de host</h2>
-<textarea id="offerInput" placeholder="Plak hier het aanbod van de host"></textarea>
-<button onclick="acceptOffer()">Verbinding maken</button>
-<textarea id="answerText" placeholder="Je antwoord verschijnt hier..." readonly></textarea>
-<button class="secondary" onclick="copyText('answerText')">Kopieer antwoord</button>
+<p class="muted">Plak hier de verbindingscode die je van de host hebt gekregen.</p>
+<textarea id="offerInput" placeholder="Plak hier de verbindingscode..."></textarea>
+<button id="acceptOffer">1. Maak verbinding</button>
+
+<p class="muted">Stuur dit antwoord terug naar de host.</p>
+<textarea id="answerText" readonly placeholder="Hier verschijnt jouw antwoord..."></textarea>
+<button class="secondary" id="copyAnswer">Kopieer antwoord</button>
+
 <div id="guestStatus" class="status">Nog niet verbonden.</div>
 </div>
+
 <div class="card">
 <h2>📷 Foto's delen</h2>
 <input type="file" id="guestFiles" accept="image/*" multiple>
-<p class="muted">Maximaal 50 foto's per keer.</p>
-<button onclick="sendFiles('guestFiles')">Verstuur foto's</button>
+<p class="muted">Maximaal 50 foto's tegelijk. Maximaal 20 MB per foto.</p>
+<button id="guestSend">Verstuur foto's</button>
 </div>
 </section>
 
-<section class="card hidden" id="received">
+<section id="received" class="card hidden">
 <h2>📥 Ontvangen foto's</h2>
 <p id="receivedCount" class="muted">Nog geen foto's ontvangen.</p>
 <div id="photoGrid" class="grid"></div>
-<button onclick="downloadAll()">Download alle foto's</button>
+<button id="downloadAll">Download alle foto's als ZIP</button>
 </section>
+
 </main>
-<footer>FotoConnect · Rechtstreeks delen tussen apparaten</footer>
+
+<footer>FotoConnect · Rechtstreeks foto's delen</footer>
 
 <script>
-let peer=null,channel=null,received=[],incoming=null;
-const $=id=>document.getElementById(id);
+"use strict";
 
-function show(id){
-['home','host','guest'].forEach(x=>$(x).classList.add('hidden'));
-$(id).classList.remove('hidden');
+const $ = id => document.getElementById(id);
+
+let peer = null;
+let channel = null;
+let received = [];
+let incoming = null;
+let transferQueue = [];
+let sending = false;
+let iceTimer = null;
+
+function showScreen(name) {
+  ["home","host","guest"].forEach(id => $(id).classList.add("hidden"));
+  $(name).classList.remove("hidden");
 }
-function startHost(){show('host');peer=new RTCPeerConnection();channel=peer.createDataChannel('photos');setupChannel();}
-function showJoin(){show('guest');}
-function setupChannel(){
-channel.binaryType='arraybuffer';
-channel.onopen=()=>setStatus('Verbonden! Je kunt foto's delen.','hostStatus','guestStatus');
-channel.onclose=()=>setStatus('Verbinding gesloten.','hostStatus','guestStatus');
-channel.onmessage=handleMessage;
+
+function status(message) {
+  ["hostStatus","guestStatus"].forEach(id => {
+    if ($(id)) $(id).textContent = message;
+  });
 }
-function setStatus(msg,...ids){ids.forEach(id=>{if($(id))$(id).textContent=msg;});}
-function waitIce(pc){
-return new Promise(resolve=>{
-if(pc.iceGatheringState==='complete')return resolve();
-pc.addEventListener('icegatheringstatechange',function f(){
-if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);resolve();}
-});
-setTimeout(resolve,15000);
-});
+
+function createPeer() {
+  peer = new RTCPeerConnection({
+    iceServers: [
+      {urls:"stun:stun.l.google.com:19302"},
+      {urls:"stun:stun1.l.google.com:19302"}
+    ]
+  });
+
+  peer.onconnectionstatechange = () => {
+    if (peer.connectionState === "connected") {
+      status("Verbonden! Je kunt foto's versturen.");
+    }
+    if (peer.connectionState === "failed") {
+      status("Verbinding mislukt. Probeer opnieuw.");
+    }
+    if (peer.connectionState === "disconnected") {
+      status("Verbinding verbroken.");
+    }
+  };
+
+  peer.oniceconnectionstatechange = () => {
+    if (peer.iceConnectionState === "failed") {
+      status("De verbinding kon niet tot stand komen.");
+    }
+  };
 }
-async function makeOffer(){
-try{
-const offer=await peer.createOffer();
-await peer.setLocalDescription(offer);
-setStatus('Verbindingsgegevens maken...','hostStatus');
-await waitIce(peer);
-$('offerText').value=JSON.stringify(peer.localDescription);
-setStatus('Aanbod klaar. Stuur dit naar de deelnemer.','hostStatus');
-}catch(e){alert(e.message);}
+
+function setupChannel(ch) {
+  channel = ch;
+  channel.binaryType = "arraybuffer";
+  channel.bufferedAmountLowThreshold = 256 * 1024;
+
+  channel.onopen = () => status("Verbonden! Je kunt foto's delen.");
+  channel.onclose = () => status("De verbinding is gesloten.");
+  channel.onerror = () => status("Er ging iets mis met de verbinding.");
+  channel.onmessage = handleMessage;
 }
-async function acceptOffer(){
-try{
-peer=new RTCPeerConnection();
-peer.ondatachannel=e=>{channel=e.channel;setupChannel();};
-await peer.setRemoteDescription(JSON.parse($('offerInput').value));
-const answer=await peer.createAnswer();
-await peer.setLocalDescription(answer);
-await waitIce(peer);
-$('answerText').value=JSON.stringify(peer.localDescription);
-setStatus('Antwoord klaar! Stuur dit terug naar de host.','guestStatus');
-}catch(e){alert('Controleer de code van de host. '+e.message);}
+
+function startHost() {
+  try {
+    showScreen("host");
+    createPeer();
+    setupChannel(peer.createDataChannel("fotoconnect"));
+    status("Kamer gestart. Maak nu een verbindingscode.");
+  } catch (e) {
+    alert("Er ging iets mis: " + e.message);
+  }
 }
-async function acceptAnswer(){
-try{
-await peer.setRemoteDescription(JSON.parse($('answerInput').value));
-setStatus('Antwoord ontvangen. Verbinden...','hostStatus');
-}catch(e){alert('Ongeldig antwoord: '+e.message);}
+
+function showJoin() {
+  showScreen("guest");
 }
-async function copyText(id){
-try{await navigator.clipboard.writeText($(id).value);alert('Gekopieerd!');}
-catch(e){alert('Selecteer en kopieer de tekst handmatig.');}
+
+function waitForIce(pc) {
+  return new Promise(resolve => {
+    if (pc.iceGatheringState === "complete") {
+      resolve();
+      return;
+    }
+
+    const finish = () => {
+      clearTimeout(iceTimer);
+      pc.removeEventListener("icegatheringstatechange", check);
+      resolve();
+    };
+
+    const check = () => {
+      if (pc.iceGatheringState === "complete") finish();
+    };
+
+    pc.addEventListener("icegatheringstatechange", check);
+    iceTimer = setTimeout(finish, 20000);
+  });
 }
-function sendFiles(id){
-const files=[...$(id).files];
-if(!channel||channel.readyState!=='open'){alert('Verbind eerst met een deelnemer.');return;}
-if(!files.length){alert('Selecteer eerst foto's.');return;}
-if(files.length>50){alert('Maximaal 50 foto's tegelijk.');return;}
-if(files.some(f=>!f.type.startsWith('image/'))){alert('Selecteer alleen foto's.');return;}
-if(files.some(f=>f.size>20*1024*1024)){alert('Een foto is groter dan 20 MB.');return;}
-sendQueue(files);
+
+async function makeOffer() {
+  try {
+    $("makeOffer").disabled = true;
+    status("Verbindingscode wordt gemaakt...");
+
+    const offer = await peer.createOffer();
+    await peer.setLocalDescription(offer);
+    await waitForIce(peer);
+
+    $("offerText").value = JSON.stringify(peer.localDescription);
+    status("Klaar! Kopieer de code en stuur deze naar de deelnemer.");
+  } catch (e) {
+    status("Fout: " + e.message);
+    $("makeOffer").disabled = false;
+  }
 }
-async function sendQueue(files){
-try{
-for(const file of files){
-channel.send(JSON.stringify({type:'file',name:file.name,size:file.size}));
-const buffer=await file.arrayBuffer();
-const chunk=16384;
-for(let i=0;i<buffer.byteLength;i+=chunk){
-while(channel.bufferedAmount>1024*1024)await new Promise(r=>setTimeout(r,30));
-channel.send(buffer.slice(i,Math.min(i+chunk,buffer.byteLength)));
+
+async function acceptOffer() {
+  try {
+    const value = $("offerInput").value.trim();
+    if (!value) {
+      alert("Plak eerst de verbindingscode van de host.");
+      return;
+    }
+
+    $("acceptOffer").disabled = true;
+    createPeer();
+
+    peer.ondatachannel = event => setupChannel(event.channel);
+
+    await peer.setRemoteDescription(JSON.parse(value));
+
+    const answer = await peer.createAnswer();
+    await peer.setLocalDescription(answer);
+    await waitForIce(peer);
+
+    $("answerText").value = JSON.stringify(peer.localDescription);
+    status("Antwoord gemaakt! Stuur dit terug naar de host.");
+  } catch (e) {
+    status("Fout: " + e.message);
+    $("acceptOffer").disabled = false;
+  }
 }
+
+async function acceptAnswer() {
+  try {
+    const value = $("answerInput").value.trim();
+    if (!value) {
+      alert("Plak eerst het antwoord van de deelnemer.");
+      return;
+    }
+
+    await peer.setRemoteDescription(JSON.parse(value));
+    status("Antwoord ontvangen. Verbinden...");
+  } catch (e) {
+    alert("Ongeldig antwoord: " + e.message);
+  }
 }
-channel.send(JSON.stringify({type:'done'}));
-alert('Foto's verstuurd!');
-}catch(e){alert('Versturen mislukt: '+e.message);}
+
+async function copyText(id) {
+  const value = $(id).value;
+  if (!value) {
+    alert("Er staat nog geen code in het vak.");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(value);
+    alert("Gekopieerd!");
+  } catch {
+    $(id).focus();
+    $(id).select();
+    alert("Druk op Ctrl+C om de tekst te kopiëren.");
+  }
 }
-function handleMessage(event){
-if(typeof event.data==='string'){
-let msg;
-try{msg=JSON.parse(event.data);}catch{return;}
-if(msg.type==='file'){
-incoming={name:msg.name,size:msg.size,chunks:[],received:0};
+
+function sendFiles(id) {
+  const files = Array.from($(id).files);
+
+  if (!channel || channel.readyState !== "open") {
+    alert("Je bent nog niet verbonden met de andere persoon.");
+    return;
+  }
+
+  if (!files.length) {
+    alert("Selecteer eerst foto's.");
+    return;
+  }
+
+  if (files.length > 50) {
+    alert("Je kunt maximaal 50 foto's tegelijk versturen.");
+    return;
+  }
+
+  if (files.some(file => !file.type.startsWith("image/"))) {
+    alert("Selecteer alleen foto's.");
+    return;
+  }
+
+  if (files.some(file => file.size > 20 * 1024 * 1024)) {
+    alert("Een foto is groter dan 20 MB.");
+    return;
+  }
+
+  transferQueue.push(...files);
+  processQueue();
 }
-if(msg.type==='done'){incoming=null;}
-return;
+
+function waitForBuffer() {
+  return new Promise(resolve => {
+    if (channel.bufferedAmount < 256 * 1024) {
+      resolve();
+      return;
+    }
+
+    channel.addEventListener("bufferedamountlow", resolve, {once:true});
+  });
 }
-if(incoming){
-incoming.chunks.push(event.data);
-incoming.received+=event.data.byteLength;
-if(incoming.received>=incoming.size){
-const blob=new Blob(incoming.chunks);
-received.push({name:incoming.name,blob});
-incoming=null;
-renderPhotos();
+
+async function processQueue() {
+  if (sending) return;
+  sending = true;
+
+  try {
+    while (transferQueue.length) {
+      if (!channel || channel.readyState !== "open") {
+        throw new Error("De verbinding is verbroken.");
+      }
+
+      const file = transferQueue.shift();
+      status("Foto versturen: " + file.name);
+
+      channel.send(JSON.stringify({
+        type:"file",
+        name:file.name,
+        size:file.size,
+        mime:file.type
+      }));
+
+      const buffer = await file.arrayBuffer();
+      const chunkSize = 16384;
+
+      for (let i=0; i<buffer.byteLength; i+=chunkSize) {
+        await waitForBuffer();
+        channel.send(buffer.slice(i, Math.min(i+chunkSize, buffer.byteLength)));
+      }
+    }
+
+    status("Alle foto's zijn verstuurd!");
+  } catch (e) {
+    status("Versturen mislukt: " + e.message);
+  } finally {
+    sending = false;
+  }
 }
+
+function handleMessage(event) {
+  if (typeof event.data === "string") {
+    let message;
+
+    try {
+      message = JSON.parse(event.data);
+    } catch {
+      return;
+    }
+
+    if (message.type === "file") {
+      incoming = {
+        name: message.name,
+        size: message.size,
+        mime: message.mime,
+        chunks: [],
+        received: 0
+      };
+      status("Foto ontvangen: " + message.name);
+    }
+    return;
+  }
+
+  if (!incoming) return;
+
+  incoming.chunks.push(event.data);
+  incoming.received += event.data.byteLength;
+
+  if (incoming.received >= incoming.size) {
+    const blob = new Blob(incoming.chunks, {
+      type: incoming.mime || "image/jpeg"
+    });
+
+    received.push({
+      name: incoming.name,
+      blob
+    });
+
+    incoming = null;
+    renderPhotos();
+  }
 }
+
+function renderPhotos() {
+  $("received").classList.remove("hidden");
+  $("receivedCount").textContent =
+    received.length + " foto's ontvangen.";
+
+  $("photoGrid").innerHTML = "";
+
+  received.forEach(item => {
+    const url = URL.createObjectURL(item.blob);
+    const div = document.createElement("div");
+    div.className = "photo";
+
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = item.name;
+
+    const name = document.createElement("small");
+    name.textContent = item.name;
+
+    div.append(img, name);
+    $("photoGrid").append(div);
+  });
 }
-function renderPhotos(){
-$('received').classList.remove('hidden');
-$('receivedCount').textContent=received.length+' foto's ontvangen.';
-$('photoGrid').innerHTML='';
-received.forEach(item=>{
-const url=URL.createObjectURL(item.blob);
-const div=document.createElement('div');div.className='photo';
-const img=document.createElement('img');img.src=url;
-const name=document.createElement('small');name.textContent=item.name;
-div.append(img,name);$('photoGrid').append(div);
-});
+
+/* ZIP-bestand maken zonder extra bibliotheek */
+
+function crc32(data) {
+  let crc = -1;
+  for (let i=0; i<data.length; i++) {
+    crc ^= data[i];
+    for (let j=0; j<8; j++) {
+      crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1));
+    }
+  }
+  return (crc ^ -1) >>> 0;
 }
-function downloadAll(){
-if(!received.length){alert('Er zijn nog geen foto's ontvangen.');return;}
-received.forEach((item,i)=>{
-setTimeout(()=>{
-const url=URL.createObjectURL(item.blob);
-const a=document.createElement('a');a.href=url;a.download=item.name;a.click();
-setTimeout(()=>URL.revokeObjectURL(url),5000);
-},i*300);
-});
+
+function u16(view, offset, value) {
+  view.setUint16(offset, value, true);
 }
+
+function u32(view, offset, value) {
+  view.setUint32(offset, value, true);
+}
+
+async function makeZip(files) {
+  const encoder = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  for (const file of files) {
+    const data = new Uint8Array(await file.blob.arrayBuffer());
+    const name = encoder.encode(file.name);
+    const crc = crc32(data);
+
+    const local = new Uint8Array(30 + name.length);
+    const lv = new DataView(local.buffer);
+    u32(lv,0,0x04034b50);
+    u16(lv,4,20);
+    u16(lv,6,0x0800);
+    u16(lv,8,0);
+    u16(lv,10,0);
+    u16(lv,12,0);
+    u32(lv,14,crc);
+    u32(lv,18,data.length);
+    u32(lv,22,data.length);
+    u16(lv,26,name.length);
+    u16(lv,28,0);
+    local.set(name,30);
+
+    localParts.push(local,data);
+
+    const central = new Uint8Array(46 + name.length);
+    const cv = new DataView(central.buffer);
+    u32(cv,0,0x02014b50);
+    u16(cv,4,20);
+    u16(cv,6,20);
+    u16(cv,8,0x0800);
+    u16(cv,10,0);
+    u16(cv,12,0);
+    u16(cv,14,0);
+    u32(cv,16,crc);
+    u32(cv,20,data.length);
+    u32(cv,24,data.length);
+    u16(cv,28,name.length);
+    u16(cv,30,0);
+    u16(cv,32,0);
+    u16(cv,34,0);
+    u16(cv,36,0);
+    u32(cv,38,0);
+    u32(cv,42,offset);
+    central.set(name,46);
+
+    centralParts.push(central);
+    offset += local.length + data.length;
+  }
+
+  const centralSize = centralParts.reduce((sum,p)=>sum+p.length,0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  u32(ev,0,0x06054b50);
+  u16(ev,4,0);
+  u16(ev,6,0);
+  u16(ev,8,files.length);
+  u16(ev,10,files.length);
+  u32(ev,12,centralSize);
+  u32(ev,16,offset);
+  u16(ev,20,0);
+
+  return new Blob([...localParts,...centralParts,end], {
+    type:"application/zip"
+  });
+}
+
+async function downloadAll() {
+  if (!received.length) {
+    alert("Er zijn nog geen foto's ontvangen.");
+    return;
+  }
+
+  try {
+    $("downloadAll").disabled = true;
+    $("downloadAll").textContent = "ZIP wordt gemaakt...";
+
+    const zip = await makeZip(received);
+    const url = URL.createObjectURL(zip);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "FotoConnect-fotos.zip";
+    a.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  } catch (e) {
+    alert("Download mislukt: " + e.message);
+  } finally {
+    $("downloadAll").disabled = false;
+    $("downloadAll").textContent = "Download alle foto's als ZIP";
+  }
+}
+
+/* Alle knoppen koppelen */
+
+$("startHost").addEventListener("click", startHost);
+$("showJoin").addEventListener("click", showJoin);
+$("makeOffer").addEventListener("click", makeOffer);
+$("acceptOffer").addEventListener("click", acceptOffer);
+$("acceptAnswer").addEventListener("click", acceptAnswer);
+$("copyOffer").addEventListener("click", () => copyText("offerText"));
+$("copyAnswer").addEventListener("click", () => copyText("answerText"));
+$("hostSend").addEventListener("click", () => sendFiles("hostFiles"));
+$("guestSend").addEventListener("click", () => sendFiles("guestFiles"));
+$("downloadAll").addEventListener("click", downloadAll);
+
 </script>
 </body>
 </html>
